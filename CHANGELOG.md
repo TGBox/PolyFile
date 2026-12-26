@@ -1,8 +1,13 @@
 # Changelog
 
+## SemVer v0.3.1
+
+- 2026-12-26 (7e7473f): build: set version 0.3.1 for the first signed release
+
 ## SemVer v0.3.0
 
-- 2026-12-26 (1de92ae): build: sign releases with a fixed key and publish them from CI
+- 2026-12-26 (e44e90b): Merge pull request #5 from TGBox/claude/project-thread-6rbw8d
+- 2026-12-26 (7e6a86d): build: sign releases with a fixed key and publish them from CI
 - 2026-12-26 (909a1af): Merge pull request #4 from TGBox/claude/project-thread-6rbw8d
 - 2026-12-26 (0315b84): feat: add searchable help for supported file types
 

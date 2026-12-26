@@ -252,12 +252,13 @@ private fun SheetSearch(sheet: Sheet, find: FindController, onMatch: suspend (Ce
 
         fun show() {
             find.report(current, matches.size)
-            scope.launch { onMatch(matches.getOrNull(current)) }
+            scope.launch(Dispatchers.Main.immediate) { onMatch(matches.getOrNull(current)) }
         }
 
         find.onSearch = { query ->
             job?.cancel()
-            job = scope.launch {
+            // Scrolling to a match measures the list, which is only allowed on the main thread.
+            job = scope.launch(Dispatchers.Main.immediate) {
                 matches = withContext(Dispatchers.Default) { findCells(sheet, query) }
                 current = 0
                 show()

@@ -1,12 +1,18 @@
 package com.example.polyfile.ui
 
-/**
- * Immutable UI state exposed by [MainViewModel].
- */
+import com.example.polyfile.data.document.DocumentError
+import com.example.polyfile.data.document.OpenedDocument
+import com.example.polyfile.data.repository.RecentFile
+
+/** Immutable UI state exposed by [MainViewModel]. */
 data class MainUiState(
-    val title: String = "PolyFile",
-    val counter: Int = 0,
-    val items: List<String> = emptyList(),
-    val isLoading: Boolean = false,
-    val statusMessage: String? = null,
+    val recentFiles: List<RecentFile> = emptyList(),
+    val viewer: ViewerState = ViewerState.Closed,
 )
+
+sealed interface ViewerState {
+    data object Closed : ViewerState
+    data object Loading : ViewerState
+    data class Ready(val document: OpenedDocument) : ViewerState
+    data class Failed(val error: DocumentError) : ViewerState
+}

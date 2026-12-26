@@ -41,3 +41,5 @@ captures/
 *.log
 .DS_Store
 Thumbs.db
+# Generated test documents (tools/create_samples.py)
+app/src/androidTest/assets/samples/

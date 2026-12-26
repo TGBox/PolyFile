@@ -1,80 +1,91 @@
 package com.example.polyfile.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.polyfile.data.repository.SampleRepository
+import com.example.polyfile.data.document.DocumentError
+import com.example.polyfile.data.document.DocumentException
+import com.example.polyfile.data.document.OpenedDocument
+import com.example.polyfile.data.repository.DocumentRepository
+import com.example.polyfile.data.repository.RecentFile
+import com.example.polyfile.data.repository.RecentFilesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel managing counter and sample items using unidirectional data flow.
- */
+/** Opens documents and keeps the list of recently used files. */
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val repository: SampleRepository,
+    private val documents: DocumentRepository,
+    private val recentFiles: RecentFilesRepository,
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MainUiState())
-    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+    private val viewer = MutableStateFlow<ViewerState>(ViewerState.Closed)
+    private var openJob: Job? = null
+
+    val uiState: StateFlow<MainUiState> = combine(recentFiles.files, viewer, ::MainUiState)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, MainUiState(recentFiles.files.value))
 
     init {
-        refresh()
+        // Reopens the document after the system stopped the app in the background.
+        savedState.get<String>(KEY_URI)?.let(::open)
     }
 
-    /**
-     * Increments the interactive counter in the UI state.
-     */
-    fun incrementCounter() {
-        _uiState.update { state ->
-            state.copy(counter = state.counter + 1)
-        }
-    }
-
-    /**
-     * Persists a new entry through the repository and updates the UI list.
-     */
-    fun addItem(label: String? = null) {
-        viewModelScope.launch {
-            val nextNumber = _uiState.value.items.size + 1
-            val itemTitle = label?.takeIf { it.isNotBlank() } ?: "Eintrag #$nextNumber"
-            repository.addItem(itemTitle)
-            val updated = repository.getItems()
-            _uiState.update { state ->
-                state.copy(
-                    items = updated,
-                    statusMessage = "Hinzugefügt: $itemTitle",
-                )
+    fun open(uri: String) {
+        openJob?.cancel()
+        releaseDocument()
+        viewer.value = ViewerState.Loading
+        savedState[KEY_URI] = uri
+        openJob = viewModelScope.launch {
+            viewer.value = try {
+                val document = documents.open(uri)
+                remember(document)
+                ViewerState.Ready(document)
+            } catch (error: DocumentException) {
+                ViewerState.Failed(error.error)
             }
         }
     }
 
-    /**
-     * Reloads items from the repository.
-     */
-    fun refresh() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, statusMessage = null) }
-            try {
-                val loaded = repository.getItems()
-                _uiState.update { state ->
-                    state.copy(
-                        items = loaded,
-                        isLoading = false,
-                    )
-                }
-            } catch (ex: Exception) {
-                _uiState.update { state ->
-                    state.copy(
-                        isLoading = false,
-                        statusMessage = "Fehler beim Laden: ${ex.message ?: "Unbekannt"}",
-                    )
-                }
-            }
-        }
+    fun close() {
+        openJob?.cancel()
+        releaseDocument()
+        savedState.remove<String>(KEY_URI)
+        viewer.value = ViewerState.Closed
+    }
+
+    /** Called when a viewer cannot display a document that was parsed successfully. */
+    fun onDisplayFailed() {
+        releaseDocument()
+        viewer.value = ViewerState.Failed(DocumentError.TOO_LARGE)
+    }
+
+    fun removeRecent(uri: String) {
+        recentFiles.remove(uri)
+        documents.releaseAccess(uri)
+    }
+
+    private fun remember(document: OpenedDocument) {
+        // Without lasting access the entry would stop working after a restart.
+        if (!documents.persistAccess(document.uri)) return
+        val file = RecentFile(document.uri, document.name, document.format, System.currentTimeMillis())
+        recentFiles.add(file).forEach { documents.releaseAccess(it.uri) }
+    }
+
+    private fun releaseDocument() {
+        (viewer.value as? ViewerState.Ready)?.let { documents.close(it.document) }
+    }
+
+    override fun onCleared() = releaseDocument()
+
+    private companion object {
+        const val KEY_URI = "open_uri"
     }
 }

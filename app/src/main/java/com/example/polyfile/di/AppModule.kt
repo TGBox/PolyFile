@@ -1,23 +1,22 @@
 package com.example.polyfile.di
 
-import com.example.polyfile.data.repository.DefaultSampleRepository
-import com.example.polyfile.data.repository.SampleRepository
+import com.example.polyfile.data.repository.DefaultDocumentRepository
+import com.example.polyfile.data.repository.DefaultRecentFilesRepository
+import com.example.polyfile.data.repository.DocumentRepository
+import com.example.polyfile.data.repository.RecentFilesRepository
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
 
-/**
- * Hilt dependency injection module providing app-wide singletons.
- */
+/** Hilt module that binds the repository interfaces to their implementations. */
 @Module
 @InstallIn(SingletonComponent::class)
-object AppModule {
+interface AppModule {
 
-    @Provides
-    @Singleton
-    fun provideSampleRepository(
-    ): SampleRepository = DefaultSampleRepository(
-    )
+    @Binds
+    fun bindDocumentRepository(implementation: DefaultDocumentRepository): DocumentRepository
+
+    @Binds
+    fun bindRecentFilesRepository(implementation: DefaultRecentFilesRepository): RecentFilesRepository
 }

@@ -1,12 +1,32 @@
 <resources>
     <string name="app_name">PolyFile</string>
-    <string name="home_title">Übersicht</string>
-    <string name="explore_title">Entdecken</string>
-    <string name="settings_title">Einstellungen</string>
-    <string name="detail_title">Details</string>
-    <string name="counter_label">Zählerstand</string>
-    <string name="increment_button">Zähler erhöhen</string>
-    <string name="add_item_button">Eintrag hinzufügen</string>
-    <string name="open_details_button">Details öffnen</string>
-    <string name="back_button">Zurück</string>
+    <string name="open_file">Datei öffnen</string>
+    <string name="recent_files">Zuletzt geöffnet</string>
+    <string name="remove_recent">%1$s aus der Liste entfernen</string>
+    <string name="empty_title">Noch nichts geöffnet</string>
+    <string name="empty_text">Öffne ein PDF, Word-, Excel- oder PowerPoint-Dokument, eine Text-, CSV-, Markdown- oder JSON-Datei, ein E-Book oder ein Bild.</string>
+    <string name="no_file_picker">Auf diesem Gerät gibt es keine Dateiauswahl.</string>
+
+    <string name="back">Zurück</string>
+    <string name="close">Schließen</string>
+    <string name="search">Suchen</string>
+    <string name="previous_match">Vorheriger Treffer</string>
+    <string name="next_match">Nächster Treffer</string>
+    <string name="position">%1$d / %2$d</string>
+    <string name="more_options">Weitere Optionen</string>
+    <string name="text_larger">Text größer</string>
+    <string name="text_smaller">Text kleiner</string>
+    <string name="share">Teilen</string>
+    <string name="share_not_allowed">Diese Datei lässt sich nur aus der ursprünglichen App teilen.</string>
+    <string name="no_app_for_link">Für diesen Link ist keine passende App installiert.</string>
+    <string name="pdf_page">Seite %1$d</string>
+    <string name="empty_sheet">Diese Tabelle ist leer.</string>
+    <string name="truncated_notice">Die Datei ist sehr groß. Es wird nur der Anfang angezeigt.</string>
+
+    <string name="error_unsupported">Dieses Dateiformat kann PolyFile nicht anzeigen.</string>
+    <string name="error_legacy_office">Diese Datei hat ein altes Office-Format (doc, xls, ppt) oder ist mit einem Passwort geschützt. Speichere sie als docx, xlsx oder pptx ohne Passwort und öffne sie erneut.</string>
+    <string name="error_protected">Dieses Dokument ist mit einem Passwort oder Kopierschutz gesichert und kann nicht angezeigt werden.</string>
+    <string name="error_too_large">Dieses Dokument ist zu groß für den Speicher deines Geräts.</string>
+    <string name="error_not_accessible">Die Datei wurde verschoben, gelöscht oder ist nicht mehr freigegeben. Öffne sie erneut über „Datei öffnen“.</string>
+    <string name="error_damaged">Die Datei ist beschädigt oder unvollständig und kann nicht gelesen werden.</string>
 </resources>

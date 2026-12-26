@@ -6,7 +6,9 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -23,14 +25,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 
 /**
  * Opens real documents in the running app. The samples are created by `tools/create_samples.py`
  * with the usual office libraries; without them the tests are skipped.
  */
 class SampleDocumentsTest {
-    @get:Rule
+    @get:Rule(order = 0)
     val rule = createAndroidComposeRule<MainActivity>()
+
+    /** Keeps a picture of the screen at the moment a test fails. */
+    @get:Rule(order = 1)
+    val failureScreenshot = object : TestWatcher() {
+        override fun failed(e: Throwable, description: Description) = capture("failed-${description.methodName}")
+    }
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
@@ -55,15 +65,17 @@ class SampleDocumentsTest {
     /** Opens a page and checks through the search that [expected] is really part of the rendered text. */
     private fun assertPageShows(name: String, expected: String) {
         assertOpens(name)
-        rule.waitUntil(20_000) { webView()?.let { it.progress == 100 && it.contentHeight > 0 } == true }
+        rule.waitUntil(20_000) { isPageLoaded() }
         rule.onNodeWithContentDescription("Suchen").performClick()
         rule.onNodeWithText("Suchen").performTextInput(expected)
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithText("1 / 1").assertIsDisplayed() }.isSuccess }
+        rule.waitUntil(10_000) { rule.onNodeWithText("1 / 1").isDisplayed() }
         rule.onNodeWithContentDescription("Zurück").performClick()
         screenshot(name)
     }
 
-    private fun webView(): WebView? = rule.runOnUiThread { findWebView(rule.activity.window.decorView) }
+    private fun isPageLoaded(): Boolean = rule.runOnUiThread {
+        findWebView(rule.activity.window.decorView)?.let { it.progress == 100 && it.contentHeight > 0 } == true
+    }
 
     private fun findWebView(view: View): WebView? = when (view) {
         is WebView -> view
@@ -74,6 +86,10 @@ class SampleDocumentsTest {
     private fun screenshot(name: String) {
         rule.waitForIdle()
         SystemClock.sleep(1500)
+        capture(name)
+    }
+
+    private fun capture(name: String) {
         val folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
         val bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
         File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -81,7 +97,8 @@ class SampleDocumentsTest {
 
     @Test
     fun startScreen() {
-        rule.onNodeWithText("Datei öffnen").assertIsDisplayed()
+        rule.waitUntil(20_000) { rule.onNodeWithText("Noch nichts geöffnet").isDisplayed() }
+        rule.onNodeWithText("Datei öffnen").assertHasClickAction()
         screenshot("start")
     }
 
@@ -124,7 +141,7 @@ class SampleDocumentsTest {
     @Test
     fun pdf() {
         assertOpens("sample.pdf")
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithContentDescription("Seite 1").assertIsDisplayed() }.isSuccess }
+        rule.waitUntil(10_000) { rule.onNodeWithContentDescription("Seite 1").isDisplayed() }
         rule.onNodeWithText("1 / 3").assertIsDisplayed()
         screenshot("sample.pdf")
     }
@@ -156,9 +173,9 @@ class SampleDocumentsTest {
         rule.onNodeWithText("Produkt 1").assertIsDisplayed()
         rule.onNodeWithContentDescription("Suchen").performClick()
         rule.onNodeWithText("Suchen").performTextInput("Produkt 4321")
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithText("1 / 1").assertIsDisplayed() }.isSuccess }
+        rule.waitUntil(10_000) { rule.onNodeWithText("1 / 1").isDisplayed() }
         // The number is only composed when the grid has scrolled to the match.
-        rule.waitUntil(10_000) { runCatching { rule.onNodeWithText("4322").assertIsDisplayed() }.isSuccess }
+        rule.waitUntil(10_000) { rule.onNodeWithText("4322").isDisplayed() }
         screenshot("sample.csv")
     }
 }

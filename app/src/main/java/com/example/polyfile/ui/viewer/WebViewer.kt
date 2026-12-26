@@ -47,8 +47,8 @@ internal fun WebViewer(
                     allowContentAccess = false
                     builtInZoomControls = true
                     displayZoomControls = false
-                    // Lets foreign pages without a mobile layout start fully zoomed out.
-                    useWideViewPort = true
+                    // Pages without a viewport declaration use the screen width, so text stays readable.
+                    useWideViewPort = "name=\"viewport\"" in content.html
                     loadWithOverviewMode = true
                 }
                 webViewClient = DocumentWebClient(content, isDark) { currentOnCrash() }

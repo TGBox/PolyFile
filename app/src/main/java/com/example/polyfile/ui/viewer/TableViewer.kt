@@ -105,8 +105,8 @@ internal fun TableViewer(
 private fun SheetGrid(sheet: Sheet, find: FindController, textScale: Float) {
     val density = LocalDensity.current
     val listState = rememberLazyListState()
-    val characterWidth = with(density) { (8.sp * textScale).toPx() }
-    val cellPadding = with(density) { 16.dp.toPx() }
+    val characterWidth = with(density) { (9.sp * textScale).toPx() }
+    val cellPadding = with(density) { 20.dp.toPx() }
     // Left edge of every column in pixels, followed by the total width.
     val edges = remember(sheet, characterWidth) { columnEdges(sheet, characterWidth, cellPadding) }
     val rowHeight = with(density) { (22.sp * textScale).toDp() } + 12.dp
@@ -252,12 +252,13 @@ private fun SheetSearch(sheet: Sheet, find: FindController, onMatch: suspend (Ce
 
         fun show() {
             find.report(current, matches.size)
-            scope.launch { onMatch(matches.getOrNull(current)) }
+            scope.launch(Dispatchers.Main.immediate) { onMatch(matches.getOrNull(current)) }
         }
 
         find.onSearch = { query ->
             job?.cancel()
-            job = scope.launch {
+            // Scrolling to a match measures the list, which is only allowed on the main thread.
+            job = scope.launch(Dispatchers.Main.immediate) {
                 matches = withContext(Dispatchers.Default) { findCells(sheet, query) }
                 current = 0
                 show()

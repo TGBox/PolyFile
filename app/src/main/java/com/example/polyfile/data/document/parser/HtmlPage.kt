@@ -59,7 +59,7 @@ object HtmlPage {
         :root{--text:#1b1c1e;--muted:#5d6066;--line:#c9ccd1;--soft:#f1f2f4;--link:#0b57d0;--str:#146c2e;--key:#0b57d0}
         .dark{--text:#e4e5e8;--muted:#a3a7ae;--line:#484b50;--soft:#26282c;--link:#a8c7fa;--str:#8fd6a0;--key:#a8c7fa}
         body{margin:0;padding:16px 16px 48px;color:var(--text);font:16px/1.55 sans-serif;overflow-wrap:anywhere}
-        a{color:var(--link)} img{max-width:100%;height:auto} img.full{display:block;margin:0 auto}
+        body>:first-child{margin-top:0} a{color:var(--link)} img{max-width:100%;height:auto} img.full{display:block;margin:0 auto}
         h1,h2,h3,h4,h5,h6{line-height:1.25;margin:1.2em 0 .5em} h1{font-size:1.7em} h2{font-size:1.4em}
         h3{font-size:1.2em} h4,h5,h6{font-size:1.05em}
         .p{margin:0 0 .6em;min-height:1em} .li{display:flex;margin:0 0 .3em} .li>.n{flex:none;min-width:1.6em;padding-right:.3em}

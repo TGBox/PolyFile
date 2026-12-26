@@ -38,7 +38,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -149,10 +148,11 @@ private fun PdfPageList(pages: PdfPages, modifier: Modifier) {
 
 @Composable
 private fun PdfPage(pages: PdfPages, index: Int, width: Int) {
-    val bitmap by produceState<Bitmap?>(null, pages, index, width) {
+    var bitmap by remember(pages, index) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(pages, index, width) {
         // While zooming the old bitmap is stretched. It is drawn sharply once the size settles.
-        if (value != null) delay(RENDER_DELAY_MILLIS)
-        value = withContext(Dispatchers.IO) { pages.render(index, width) } ?: value
+        if (bitmap != null) delay(RENDER_DELAY_MILLIS)
+        withContext(Dispatchers.IO) { pages.render(index, width) }?.let { bitmap = it }
     }
     Box(
         Modifier

@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.PolyFile" parent="android:Theme.Material.NoActionBar" />
+</resources>

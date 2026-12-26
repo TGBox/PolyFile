@@ -113,7 +113,7 @@ internal class RtfParser(private val source: String) {
             if (state.italic) append("font-style:italic;")
             if (state.underline) append("text-decoration:underline;")
         }
-        val escaped = HtmlPage.escape(value)
+        val escaped = HtmlPage.escape(value.replace(SYMBOL_FONT_CHARACTER, "•"))
         val closing = "</span>"
         val opening = "<span style=\"$css\">"
         when {
@@ -148,6 +148,8 @@ internal class RtfParser(private val source: String) {
             "footer", "footerl", "footerr", "footerf", "listtable", "listoverridetable", "themedata",
             "object", "fldinst",
         )
+        /** Private use characters only make sense in symbol fonts, where they are mostly bullets. */
+        val SYMBOL_FONT_CHARACTER = Regex("[\\uE000-\\uF8FF]")
         val SYMBOLS = mapOf(
             "emdash" to "—", "endash" to "–", "bullet" to "•", "lquote" to "‘", "rquote" to "’",
             "ldblquote" to "“", "rdblquote" to "”", "emspace" to "\u2003", "enspace" to "\u2002",

@@ -55,11 +55,10 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onPickClick,
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.open_file)) },
-            )
+            ExtendedFloatingActionButton(onClick = onPickClick) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Text(stringResource(R.string.open_file), Modifier.padding(start = 12.dp))
+            }
         },
     ) { innerPadding ->
         if (recentFiles.isEmpty()) {

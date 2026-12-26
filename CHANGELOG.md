@@ -2,7 +2,8 @@
 
 ## SemVer v0.2.0
 
-- 2026-12-26 (14d78ae): fix: widen table columns so that numbers are not cut off
+- 2026-12-26 (b62f31c): fix: label the open button and improve HTML and RTF display
+- 2026-12-26 (0f11d74): fix: widen table columns so that numbers are not cut off
 - 2026-12-26 (b315e5b): fix: search tables on the main thread and satisfy lint
 - 2026-12-26 (8d39679): Merge pull request #2 from TGBox/claude/project-thread-6rbw8d
 - 2026-12-26 (a243401): fix: keep leading zeros in cells and whole characters at the size limit

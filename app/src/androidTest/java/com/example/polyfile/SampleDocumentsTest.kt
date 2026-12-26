@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -100,6 +101,19 @@ class SampleDocumentsTest {
         rule.waitUntil(20_000) { rule.onNodeWithText("Noch nichts geöffnet").isDisplayed() }
         rule.onNodeWithText("Datei öffnen").assertHasClickAction()
         screenshot("start")
+    }
+
+    @Test
+    fun help_findsFileTypeBySearch() {
+        rule.onNodeWithContentDescription("Hilfe: unterstützte Dateitypen").performClick()
+        rule.onNodeWithText("PDF-Dokumente").assertIsDisplayed()
+        screenshot("help")
+        rule.onNode(hasSetTextAction()).performTextInput("python")
+        rule.onNodeWithText("Quellcode").assertIsDisplayed()
+        rule.onNodeWithText("PDF-Dokumente").assertDoesNotExist()
+        screenshot("help-search")
+        rule.onNodeWithContentDescription("Zurück").performClick()
+        rule.onNodeWithText("Noch nichts geöffnet").assertIsDisplayed()
     }
 
     @Test

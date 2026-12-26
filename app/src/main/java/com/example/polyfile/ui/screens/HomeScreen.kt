@@ -1,19 +1,15 @@
 package com.example.polyfile.ui.screens
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -29,9 +25,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.example.polyfile.R
 import com.example.polyfile.data.document.DocumentFormat
 import com.example.polyfile.data.repository.RecentFile
+import com.example.polyfile.ui.FormatBadge
 import com.example.polyfile.ui.theme.PolyFileTheme
 
 /** Start screen with the recently opened documents and one button to open a file. */
@@ -49,11 +45,25 @@ fun HomeScreen(
     onPickClick: () -> Unit,
     onRecentClick: (RecentFile) -> Unit,
     onRemoveClick: (RecentFile) -> Unit,
+    onHelpClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    IconButton(onClick = onHelpClick) {
+                        Icon(
+                            painterResource(R.drawable.ic_help),
+                            contentDescription = stringResource(R.string.help),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = onPickClick) {
                 Icon(Icons.Default.Add, contentDescription = null)
@@ -107,32 +117,6 @@ private fun RecentFileItem(file: RecentFile, onClick: () -> Unit, onRemoveClick:
 }
 
 @Composable
-private fun FormatBadge(format: DocumentFormat) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(44.dp)
-            .background(badgeColor(format), RoundedCornerShape(10.dp)),
-    ) {
-        Text(
-            text = format.label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-        )
-    }
-}
-
-private fun badgeColor(format: DocumentFormat): Color = when (format) {
-    DocumentFormat.PDF -> Color(0xFFB3261E)
-    DocumentFormat.DOCX, DocumentFormat.ODT, DocumentFormat.RTF -> Color(0xFF1F5FBF)
-    DocumentFormat.XLSX, DocumentFormat.ODS, DocumentFormat.CSV -> Color(0xFF1B7340)
-    DocumentFormat.PPTX, DocumentFormat.ODP -> Color(0xFFB4481A)
-    DocumentFormat.EPUB, DocumentFormat.IMAGE -> Color(0xFF7A4595)
-    else -> Color(0xFF566069)
-}
-
-@Composable
 private fun EmptyHint(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
@@ -164,6 +148,7 @@ private fun HomeScreenPreview() {
             onPickClick = {},
             onRecentClick = {},
             onRemoveClick = {},
+            onHelpClick = {},
         )
     }
 }

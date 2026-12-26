@@ -15,7 +15,9 @@ Einfacher, werbefreier Dokumentenleser für Android. Die App zeigt Dateien nur a
 | Strukturiert | md, json, html | formatiert |
 | Bilder | png, jpg, gif, webp, bmp, svg | mit Zoom |
 
-Nicht unterstützt: doc, xls und ppt (Office 97–2003), passwortgeschützte Dateien sowie die Textsuche in PDFs.
+Das Hilfe-Symbol auf der Startseite öffnet eine durchsuchbare Liste aller Dateiendungen.
+
+Nicht unterstützt: HEIC-Fotos, doc, xls und ppt (Office 97–2003), passwortgeschützte Dateien sowie die Textsuche in PDFs.
 
 ## Übersicht & Konfiguration
 
@@ -37,6 +39,7 @@ app/src/main/java/com/example/polyfile/
 ├── data/repository/        Dateizugriff und zuletzt geöffnete Dateien
 ├── di/                     Hilt-Modul
 └── ui/
+    ├── help/               Hilfe mit unterstützten Dateitypen
     ├── screens/            Start- und Dokumentansicht
     └── viewer/             Anzeige für PDF, Tabellen und Webseiten (WebView)
 ```

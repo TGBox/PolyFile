@@ -20,13 +20,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The key is only available where these variables are set, see tools/create_signing_key.ps1.
+    val signingKeystore = System.getenv("SIGNING_KEYSTORE_FILE")
+    if (signingKeystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(signingKeystore)
+            storeType = "PKCS12"
+            storePassword = System.getenv("SIGNING_KEYSTORE_PASSWORD")
+            keyAlias = "polyfile"
+            keyPassword = System.getenv("SIGNING_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            // Not minified, so that the released code is the same that the emulator tests checked.
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

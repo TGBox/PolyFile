@@ -46,6 +46,18 @@ app/src/main/java/com/example/polyfile/
 
 Ein neues Format braucht einen Eintrag in `DocumentFormat`, einen Parser und einen Zweig in `DocumentParser`.
 
+## Releases
+
+Sobald die Tests auf `main` grün sind, veröffentlicht der Workflow `Release` die App als signierte APK, wenn es zu ihrer `versionName` noch kein Release gibt.
+
+Dafür braucht es einmalig einen Signaturschlüssel. Dieser Befehl legt ihn an und hinterlegt ihn als GitHub-Secret:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\create_signing_key.ps1
+```
+
+Schlüsseldatei und Passwort gehören in ein Backup. Ohne sie lassen sich keine Updates für bereits installierte Versionen mehr erstellen.
+
 ## UI-Tests mit echten Dokumenten
 
 `tools/create_samples.py` erzeugt Beispieldokumente mit den üblichen Office-Bibliotheken. Ohne sie werden die Tests übersprungen. GitHub Actions führt sie bei jedem Push im Emulator aus und legt Screenshots im Artefakt `emulator-results` ab.

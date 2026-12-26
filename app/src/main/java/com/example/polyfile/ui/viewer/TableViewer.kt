@@ -105,8 +105,8 @@ internal fun TableViewer(
 private fun SheetGrid(sheet: Sheet, find: FindController, textScale: Float) {
     val density = LocalDensity.current
     val listState = rememberLazyListState()
-    val characterWidth = with(density) { (8.sp * textScale).toPx() }
-    val cellPadding = with(density) { 16.dp.toPx() }
+    val characterWidth = with(density) { (9.sp * textScale).toPx() }
+    val cellPadding = with(density) { 20.dp.toPx() }
     // Left edge of every column in pixels, followed by the total width.
     val edges = remember(sheet, characterWidth) { columnEdges(sheet, characterWidth, cellPadding) }
     val rowHeight = with(density) { (22.sp * textScale).toDp() } + 12.dp

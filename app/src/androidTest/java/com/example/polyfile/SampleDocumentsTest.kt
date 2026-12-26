@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -64,7 +65,7 @@ class SampleDocumentsTest {
     /** Opens a page and checks through the search that [expected] is really part of the rendered text. */
     private fun assertPageShows(name: String, expected: String) {
         assertOpens(name)
-        rule.waitUntil(20_000) { webView()?.let { it.progress == 100 && it.contentHeight > 0 } == true }
+        rule.waitUntil(20_000) { isPageLoaded() }
         rule.onNodeWithContentDescription("Suchen").performClick()
         rule.onNodeWithText("Suchen").performTextInput(expected)
         rule.waitUntil(10_000) { rule.onNodeWithText("1 / 1").isDisplayed() }
@@ -72,7 +73,9 @@ class SampleDocumentsTest {
         screenshot(name)
     }
 
-    private fun webView(): WebView? = rule.runOnUiThread { findWebView(rule.activity.window.decorView) }
+    private fun isPageLoaded(): Boolean = rule.runOnUiThread {
+        findWebView(rule.activity.window.decorView)?.let { it.progress == 100 && it.contentHeight > 0 } == true
+    }
 
     private fun findWebView(view: View): WebView? = when (view) {
         is WebView -> view
@@ -94,7 +97,8 @@ class SampleDocumentsTest {
 
     @Test
     fun startScreen() {
-        rule.waitUntil(20_000) { rule.onNodeWithText("Datei öffnen").isDisplayed() }
+        rule.waitUntil(20_000) { rule.onNodeWithText("Noch nichts geöffnet").isDisplayed() }
+        rule.onNodeWithText("Datei öffnen").assertHasClickAction()
         screenshot("start")
     }
 

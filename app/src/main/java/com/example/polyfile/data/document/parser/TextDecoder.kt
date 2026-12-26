@@ -40,10 +40,17 @@ internal object TextDecoder {
 
     /** Removes a UTF-8 sequence that was cut in half, so that strict decoding still succeeds. */
     private fun dropPartialCharacter(bytes: ByteArray): ByteArray {
-        var end = bytes.size
-        while (end > 0 && bytes.size - end < 3 && bytes[end - 1].toInt() and 0xC0 == 0x80) end--
-        if (end > 0 && bytes[end - 1].toInt() and 0xC0 == 0xC0) end--
-        return bytes.copyOf(end)
+        var start = bytes.size - 1
+        while (start > 0 && bytes.size - start < 4 && bytes[start].toInt() and 0xC0 == 0x80) start--
+        if (start < 0) return bytes
+        val lead = bytes[start].toInt() and 0xFF
+        val length = when {
+            lead >= 0xF0 -> 4
+            lead >= 0xE0 -> 3
+            lead >= 0xC0 -> 2
+            else -> 1
+        }
+        return if (start + length > bytes.size) bytes.copyOf(start) else bytes
     }
 
     private fun ByteArray.startsWith(vararg prefix: Int): Boolean =

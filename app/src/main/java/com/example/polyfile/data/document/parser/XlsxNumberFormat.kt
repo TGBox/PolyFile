@@ -47,6 +47,8 @@ internal class XlsxNumberFormat(private val locale: Locale, private val uses1904
         val format = DecimalFormat("0", symbols).apply {
             isGroupingUsed = ',' in pattern.substringBefore('.')
             groupingSize = 3
+            // Codes such as "00000" keep the leading zeros of postal codes.
+            minimumIntegerDigits = pattern.substringBefore('.').count { it == '0' }.coerceAtLeast(1)
             minimumFractionDigits = decimals.count { it == '0' }
             maximumFractionDigits = decimals.length
             roundingMode = RoundingMode.HALF_UP

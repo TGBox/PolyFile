@@ -2,7 +2,9 @@
 
 ## SemVer v0.3.0
 
-- 2026-12-26 (140c061): feat: add searchable help for supported file types
+- 2026-12-26 (1de92ae): build: sign releases with a fixed key and publish them from CI
+- 2026-12-26 (909a1af): Merge pull request #4 from TGBox/claude/project-thread-6rbw8d
+- 2026-12-26 (0315b84): feat: add searchable help for supported file types
 
 ## SemVer v0.2.0
 

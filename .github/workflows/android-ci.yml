@@ -34,6 +34,16 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug
 
+      - name: Build signed release APK with a throwaway key
+        run: |
+          export SIGNING_KEYSTORE_FILE="$RUNNER_TEMP/test.p12" SIGNING_KEYSTORE_PASSWORD=throwaway-key
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=Test -keyout "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/cert.pem"
+          openssl pkcs12 -export -name polyfile -inkey "$RUNNER_TEMP/key.pem" -in "$RUNNER_TEMP/cert.pem" \
+            -out "$SIGNING_KEYSTORE_FILE" -passout env:SIGNING_KEYSTORE_PASSWORD \
+            -keypbe AES-256-CBC -certpbe AES-256-CBC -macalg sha256
+          gradle assembleRelease
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
